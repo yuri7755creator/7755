@@ -160,7 +160,7 @@ function formView(c) {
   const paste = h('textarea', { placeholder: '貼上角色文檔' });
   const extraPaste = h('textarea', { placeholder: '# 標題\n內容\n\n# 另一個標題\n內容' });
   const splitExtraFlag = h('input', { type: 'checkbox', style: 'width:auto;margin:0' });
-  const extraBox = h('label', { hidden: true }, '自訂附加資訊（用 # 分項）', extraPaste);
+  const extraBox = h('label', { hidden: true }, '自訂附加資訊', extraPaste);
   const pasteGrid = h('div', { className: 'panel' }, h('label', {}, '角色文檔', paste), extraBox);
   splitExtraFlag.onchange = () => {
     extraBox.hidden = !splitExtraFlag.checked;
