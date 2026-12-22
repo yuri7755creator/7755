@@ -56,11 +56,12 @@ small.count{display:block;text-align:right;opacity:.6}
 .pics img.on{border-color:var(--pink)}
 .pics button{width:100%;padding:4px}
 
-.slider{position:relative}
+.slider{position:relative;padding:0 72px}
 .track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 28px)/3);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0}
 .track .card{scroll-snap-align:start}
-.arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border:2px solid var(--line);background:#fff;color:var(--pink);font-size:20px}
-.prev{left:6px}.next{right:6px}
+.arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:56px;height:56px;padding:0;border:2px solid var(--line);border-radius:var(--r-field);background:#fff;color:var(--pink);font-size:24px;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.arrow:hover{background:var(--soft)}
+.prev{left:0}.next{right:0}
 .profile{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
 .back{color:var(--pink);text-decoration:none}
 
@@ -68,6 +69,8 @@ small.count{display:block;text-align:right;opacity:.6}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .profile{grid-template-columns:minmax(0,1fr);gap:10px}
 .track{grid-auto-columns:100%}
+.slider{padding:0 52px}
+.arrow{width:42px;height:42px;font-size:20px}
 .cap{left:10px;right:10px;bottom:10px}
 .cap b{font-size:16px;margin-bottom:4px}
 .profile img,.profile .ph{max-width:320px;margin:auto}
