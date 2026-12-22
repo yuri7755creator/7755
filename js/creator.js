@@ -78,23 +78,25 @@ function detailView(c) {
   const fold = (title, text) => text ? h('details', {}, h('summary', { textContent: title }), ...content(text)) : null;
   const url = safeUrl(c.link);
   const zip = button('下載這個角色', () => run(zip, () => downloadZip([c], store)), 'sub');
-  const actions = h('div', { className: 'row' }, zip);
-  {
-    const del = button('刪除', () => confirm('確定刪除「' + c.name + '」？無法復原') && run(del, async () => {
-      await store.remove(c.id); chars = chars.filter(x => x.id !== c.id); go('');
-    }), 'sub');
-    actions.append(button('編輯', () => go('e/' + c.id)), del);
-  }
+  const del = button('刪除', () => confirm('確定刪除「' + c.name + '」？無法復原') && run(del, async () => {
+    await store.remove(c.id); chars = chars.filter(x => x.id !== c.id); go('');
+  }), 'sub');
+  const actions = h('div', { className: 'row' },
+    url ? h('a', { className: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer', textContent: '角色連結' }) : '',
+    zip,
+    button('編輯', () => go('e/' + c.id)),
+    del
+  );
   app.replaceChildren(
     safeImage(c.avatar) ? picture(c, 'big') : '',
     h('h2', { textContent: c.name }),
-    url ? h('div', { className: 'row' }, h('a', { className: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer', textContent: '開啟角色連結' })) : '',
+    actions,
     ...[block('基本設定', BASIC.slice(1).filter(([k]) => d.basic?.[k]).map(([k, label]) => label + '：' + d.basic[k]).join('\n')),
       block('介紹', c.intro),
       fold('情境', d.opening), fold('對話', d.dialogue),
       fold('提示詞', d.prompt), fold('喜歡', d.likes), fold('不喜歡', d.dislikes),
-      ...GROUPS.flatMap(([k, label]) => (d[k] || []).map(x => fold(label + '｜' + x.title, x.content)))].filter(Boolean),
-    actions);
+      ...GROUPS.flatMap(([k, label]) => (d[k] || []).map(x => fold(label + '｜' + x.title, x.content)))].filter(Boolean)
+  );
 }
 
 async function shrink(file, sizes = [[480, .75], [400, .7], [320, .65]], limit = 60000) {
