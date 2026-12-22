@@ -21,8 +21,8 @@ export function parseCard(raw) {
   for (; i < lines.length; i++) {
     const l = lines[i];
     if (part === intro && l.trim() === '---') { part = prompt; continue; }
-    const talk = l.match(/^(?:開場)?對話\s*:(.*)$/);
-    if (talk && part !== intro) { part = dialogue; extra = null; part.push(talk[1]); continue; }
+    const talk = l.match(/^\s*(?:(?:角色|開場)對話\s*[:：]|對話\s*:)(.*)$/);
+    if (talk) { part = dialogue; extra = null; part.push(talk[1]); continue; }
     if (part !== opening && part !== dialogue) {
       let m;
       if ((m = l.match(/^喜歡\s*[:：](.*)$/))) { part = likes; part.push(m[1]); continue; }
