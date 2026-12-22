@@ -184,7 +184,7 @@ function formView(c) {
     alert(note);
   }), 'sub');
   const save = button('儲存到雲端', () => run(save, async () => {
-    if (!basic.name.input.value.trim()) return alert('請填姓名');
+    if (!basic.name.input.value.trim()) { openTab(0); return alert('請填姓名'); }
     if (link.value.trim() && !safeUrl(link.value.trim())) return alert('連結要以 http:// 或 https:// 開頭');
     let avatar = '';
     if (cover) {
@@ -217,13 +217,23 @@ function formView(c) {
     go('c/' + id);
   }));
   const row = (label, f) => h('label', {}, label, ...f.nodes);
+  const box = (...kids) => h('div', { className: 'box' }, ...kids);
+  const boxed = (label, f) => box(row(label, f));
+  const pages = [
+    ['基本', [h('div', { className: 'box wide' }, field('圖片', file), gallery), ...BASIC.map(([k, label]) => boxed(label, basic[k]))]],
+    ['介紹', [boxed('角色介紹（公開）', intro), box(field('角色連結（公開）', link)), boxed('提示詞', prompt), boxed('喜歡', likes), boxed('不喜歡', dislikes)]],
+    ['開場', [boxed('情境', opening), boxed('對話', dialogue)]],
+    ...GROUPS.map(([k, label]) => [label, [groups[k].node]])
+  ];
+  const panels = pages.map(([, nodes], i) => h('div', { className: i ? 'panel' : 'panel two', hidden: i > 0 }, ...nodes));
+  const tabs = pages.map(([label], i) => button(label, () => openTab(i), i ? '' : 'on'));
+  function openTab(i) {
+    panels.forEach((p, n) => { p.hidden = n !== i; tabs[n].className = n === i ? 'on' : ''; });
+  }
   app.replaceChildren(h('h2', { textContent: c ? '編輯角色' : '新增角色' }),
     h('details', { open: !c }, h('summary', { textContent: '自動分欄' }), paste, h('div', { className: 'row' }, split)),
-    field('圖片', file), gallery,
-    h('h3', { textContent: '基本設定' }), ...BASIC.map(([k, label]) => row(label, basic[k])),
-    row('角色介紹（公開）', intro), field('角色連結（公開）', link), row('提示詞', prompt), row('喜歡', likes), row('不喜歡', dislikes),
-    groups.extras.node, row('情境', opening), row('對話', dialogue), groups.events.node, groups.secrets.node,
-    h('div', { className: 'row' }, save));
+    h('div', { className: 'tabs' }, ...tabs), ...panels,
+    h('div', { className: 'savebar' }, save));
   app.oninput = () => { dirty = true; };
 }
 
