@@ -221,7 +221,8 @@ function formView(c) {
   const boxed = (label, f) => box(row(label, f));
   const pages = [
     ['基本', [h('div', { className: 'box wide' }, field('圖片', file), gallery), ...BASIC.map(([k, label]) => boxed(label, basic[k]))]],
-    ['介紹', [boxed('角色介紹（公開）', intro), box(field('角色連結（公開）', link)), boxed('提示詞', prompt), boxed('喜歡', likes), boxed('不喜歡', dislikes)]],
+    ['介紹', [boxed('角色介紹（公開）', intro), box(field('角色連結（公開）', link)), boxed('喜歡', likes), boxed('不喜歡', dislikes)]],
+    ['提示詞', [boxed('提示詞', prompt)]],
     ['開場', [boxed('情境', opening), boxed('對話', dialogue)]],
     ...GROUPS.map(([k, label]) => [label, [groups[k].node]])
   ];
