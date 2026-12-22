@@ -90,11 +90,11 @@ function detailView(c) {
     safeImage(c.avatar) ? picture(c, 'big') : '',
     h('h2', { textContent: c.name }),
     url ? h('div', { className: 'row' }, h('a', { className: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer', textContent: '開啟角色連結' })) : '',
-    ...[block('介紹', c.intro),
-      block('基本設定', BASIC.slice(1).filter(([k]) => d.basic?.[k]).map(([k, label]) => label + '：' + d.basic[k]).join('\n')),
+    ...[block('基本設定', BASIC.slice(1).filter(([k]) => d.basic?.[k]).map(([k, label]) => label + '：' + d.basic[k]).join('\n')),
+      block('介紹', c.intro),
+      fold('情境', d.opening), fold('對話', d.dialogue),
       fold('提示詞', d.prompt), fold('喜歡', d.likes), fold('不喜歡', d.dislikes),
-      ...GROUPS.flatMap(([k, label]) => (d[k] || []).map(x => fold(label + '｜' + x.title, x.content))),
-      fold('情境', d.opening), fold('對話', d.dialogue)].filter(Boolean),
+      ...GROUPS.flatMap(([k, label]) => (d[k] || []).map(x => fold(label + '｜' + x.title, x.content)))].filter(Boolean),
     actions);
 }
 
