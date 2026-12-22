@@ -45,10 +45,10 @@ small.count{display:block;text-align:right;opacity:.6}
 .card,button.card{display:block;position:relative;overflow:hidden;aspect-ratio:1;width:100%;padding:0;border:2px solid var(--line);border-radius:var(--r-box);background:var(--soft);color:#fff;text-align:left;text-decoration:none;cursor:pointer;transition:transform .2s}
 .card:hover{transform:translateY(-3px)}
 .card img,.card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.card::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
-.cap{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;text-shadow:0 1px 3px #000}
-.cap b{display:block;font-size:18px}
-.cap small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.card::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.cap{position:absolute;z-index:1;left:16px;right:16px;bottom:14px;text-shadow:0 1px 3px #000}
+.cap b{display:block;font-size:20px;color:#ff9ec0;margin-bottom:6px;letter-spacing:1px}
+.cap small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;letter-spacing:.5px}
 .big,.profile img,.profile .ph{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:var(--r-field);background:var(--soft);display:block}
 .big{max-width:320px;margin:14px auto}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px}
@@ -68,8 +68,8 @@ small.count{display:block;text-align:right;opacity:.6}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .profile{grid-template-columns:minmax(0,1fr);gap:10px}
 .track{grid-auto-columns:100%}
-.cap{left:8px;right:8px}
-.cap b{font-size:16px}
+.cap{left:10px;right:10px;bottom:10px}
+.cap b{font-size:16px;margin-bottom:4px}
 .profile img,.profile .ph{max-width:320px;margin:auto}
 .panel.two{grid-template-columns:minmax(0,1fr)}
 }
