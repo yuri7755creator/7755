@@ -131,8 +131,7 @@ function formView(c) {
   const groups = Object.fromEntries(GROUPS.map(([k, label]) => {
     const list = h('div');
     const add = (title, content) => {
-      const extra = k === 'extras';
-      const t = counted('input', title, extra ? 30 : 0), v = counted('textarea', content, extra ? 500 : 0);
+      const t = counted('input', title, 0), v = counted('textarea', content, 0);
       t.input.placeholder = '標題'; v.input.placeholder = '內容'; t.input.className = 'st'; v.input.className = 'sc';
       const sec = h('div', { className: 'sec' }, ...t.nodes, ...v.nodes);
       sec.append(button('移除', () => { sec.remove(); dirty = true; }, 'sub'));
