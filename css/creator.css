@@ -11,3 +11,17 @@
 :where(#view-creator) .note{background:#fff0c2;padding:8px;border-radius:14px}
 :where(#view-creator) .card{cursor:pointer}
 :where(#view-creator) .big{max-width:320px}
+
+:where(#view-creator) details{border:2px solid var(--line);border-radius:18px;padding:14px}
+:where(#view-creator) .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+:where(#view-creator) .tabs button{background:#fff;color:var(--text);border:2px solid var(--line);border-radius:99px}
+:where(#view-creator) .tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+:where(#view-creator) .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+:where(#view-creator) .panel.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+:where(#view-creator) .box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+:where(#view-creator) .box label{margin:0;color:var(--pink)}
+:where(#view-creator) .wide{grid-column:1/-1}
+:where(#view-creator) .panel section h3{display:none}
+:where(#view-creator) .sec{background:#fff;border:2px solid var(--line);border-radius:18px;margin:0 0 12px;padding:14px}
+:where(#view-creator) .savebar button{width:100%;margin-top:16px;padding:13px;border-radius:99px}
+@media(max-width:560px){:where(#view-creator) .panel.two{grid-template-columns:minmax(0,1fr)}}
