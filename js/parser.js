@@ -17,10 +17,12 @@ export function parseCard(raw) {
   }
   const intro = [], prompt = [], likes = [], dislikes = [], opening = [], dialogue = [];
   let part = intro, extra = null;
+  const end = /^\s*請輸入.*等\s*[:：]\s*$/, marked = lines.some(l => end.test(l));
   if (i < lines.length) intro.push(lines[i++].replace(/^\s*介紹\s*[:：]/, ''));
   for (; i < lines.length; i++) {
     const l = lines[i];
-    if (part === intro && l.trim() === '---') { part = prompt; continue; }
+    if (part === intro && marked && end.test(l)) { part.push(l); part = prompt; continue; }
+    if (part === intro && !marked && l.trim() === '---') { part = prompt; continue; }
     const talk = l.match(/^\s*(?:(?:角色|開場)對話\s*[:：]|對話\s*:)(.*)$/);
     if (talk) { part = dialogue; extra = null; part.push(talk[1]); continue; }
     if (part !== opening && part !== dialogue) {
@@ -47,7 +49,7 @@ export function toText(c) {
   const titled = (head, text) => text ? head + '\n\n' + text : '';
   const basic = BASIC.map(([k, label]) => [label, k === 'name' ? c.name : d.basic?.[k]])
     .filter(x => x[1]).map(x => x[0] + '：' + x[1]).join('\n');
-  const talk = [titled('情境', d.opening), titled('對話', d.dialogue)].filter(Boolean).join('\n\n');
+  const talk = [titled('[情境]', d.opening), titled('[對話]', d.dialogue)].filter(Boolean).join('\n\n');
   const likes = [['喜歡', d.likes], ['不喜歡', d.dislikes]].filter(x => x[1]).map(x => x[0] + '：' + x[1]).join('\n');
   const groups = GROUPS.map(([k, label]) => (d[k] || []).map(x => '[' + label + '｜' + x.title + ']\n\n' + x.content).join('\n\n---\n\n'));
   return [titled('連結', c.link), basic, titled('[介紹]', c.intro), talk, titled('[提示詞]', d.prompt), likes, ...groups]
@@ -63,10 +65,10 @@ function parseExport(text) {
     if (first === '連結') out.link = rest;
     else if (first === '[介紹]') out[last = 'intro'] = rest;
     else if (first === '[提示詞]') out[last = 'prompt'] = rest;
-    else if (first === '情境' || first === '對話') {
-      const [scene, ...talk] = ('\n' + block).split(/\n對話[ \t]*\n/);
-      out.opening = scene.replace(/^\n情境/, '').trim();
-      out.dialogue = talk.join('\n對話\n').trim();
+    else if (/^\[?(情境|對話)\]?$/.test(first)) {
+      const [scene, ...talk] = ('\n' + block).split(/\n\[?對話\]?[ \t]*\n/);
+      out.opening = scene.replace(/^\n\[?情境\]?/, '').trim();
+      out.dialogue = talk.join('\n[對話]\n').trim();
       last = 'dialogue';
     } else if (/^\[(附加資訊|事件|私密物語)｜/.test(first)) {
       for (const item of block.split(/^(?=\[(?:附加資訊|事件|私密物語)｜)/m)) {
