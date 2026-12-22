@@ -1,5 +1,5 @@
 import { scriptUrl } from '../config.js';
-import { h, safeUrl, safeImage, inCreator } from './utils.js';
+import { h, safeUrl, safeImage, inCreator, tile } from './utils.js';
 const app = document.getElementById('browse');
 let chars = [], query = '';
 const picture = c => safeImage(c.avatar) ? h('img', { src: c.avatar, alt: c.name }) : h('div', { className: 'ph' });
@@ -21,21 +21,21 @@ function pick() {
 }
 function slider() {
   if (!slides.length) return '';
-  const stage = h('div'), dots = h('div', { className: 'dots' });
-  let index = 0;
-  const show = i => {
-    index = i;
-    const c = slides[i];
-    stage.replaceChildren(h('a', { className: 'slide', href: href(c) }, picture(c),
-      h('div', {}, h('h2', { textContent: c.name }), h('p', { textContent: quote(c) }))));
-    dots.replaceChildren(...slides.map((_, n) => h('button', { type: 'button', ariaLabel: '第 ' + (n + 1) + ' 張', className: n === i ? 'on' : '', onclick: () => { show(n); play(); } })));
+  const track = h('div', { className: 'track' }, ...slides.map(c => tile('a', c, quote(c), { href: href(c) })));
+  const move = (dir, step) => {
+    const max = track.scrollWidth - track.clientWidth;
+    if (dir > 0 && track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+    else if (dir < 0 && track.scrollLeft <= 2) track.scrollTo({ left: max, behavior: 'smooth' });
+    else track.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
   const play = () => {
     clearInterval(timer);
-    if (slides.length > 1) timer = setInterval(() => show((index + 1) % slides.length), 4000);
+    timer = setInterval(() => move(1, track.firstChild.offsetWidth + 14), 4000);
   };
-  show(0); play();
-  return h('div', { className: 'slider' }, stage, slides.length > 1 ? dots : '');
+  const arrow = (dir, text, label, name) => h('button', { type: 'button', className: 'arrow ' + name, textContent: text, ariaLabel: label,
+    onclick: () => { move(dir, track.clientWidth + 14); play(); } });
+  play();
+  return h('div', { className: 'slider' }, track, arrow(-1, '<', '上一頁', 'prev'), arrow(1, '>', '下一頁', 'next'));
 }
 
 async function load() {
@@ -62,7 +62,7 @@ function render() {
   const grid = h('div', { className: 'grid' });
   const draw = () => {
     grid.replaceChildren(...chars.filter(x => (x.name + ' ' + x.intro + ' ' + quote(x)).toLowerCase().includes(query.toLowerCase()))
-      .map(x => h('a', { className: 'card', href: href(x) }, picture(x), h('b', { textContent: x.name }), h('small', { textContent: quote(x) }))));
+      .map(x => tile('a', x, quote(x), { href: href(x) })));
     if (!grid.children.length) grid.append(h('p', { textContent: '目前沒有角色' }));
   };
   app.replaceChildren(slider(), h('input', { placeholder: '搜尋', value: query, oninput: e => { query = e.target.value; draw(); } }), grid);

@@ -1,5 +1,5 @@
 import { scriptUrl } from '../config.js';
-import { h, safeUrl, safeImage, EXT, MIME, inCreator } from './utils.js';
+import { h, safeUrl, safeImage, EXT, MIME, inCreator, tile } from './utils.js';
 import { BASIC, GROUPS, parseCard, toText } from './parser.js';
 import { demoStore, driveStore } from './store.js';
 import { downloadZip } from './zip.js';
@@ -52,8 +52,7 @@ function homeView() {
   const grid = h('div', { className: 'grid' });
   const visible = () => chars.filter(c => (c.name + ' ' + c.intro).toLowerCase().includes(query.toLowerCase()));
   const draw = () => {
-    grid.replaceChildren(...visible().map(c => h('button', { type: 'button', className: 'card', onclick: () => go('c/' + c.id) },
-      picture(c), h('div', { textContent: c.name }))));
+    grid.replaceChildren(...visible().map(c => tile('button', c, c.detail?.basic?.line, { type: 'button', onclick: () => go('c/' + c.id) })));
     if (!grid.children.length) grid.append(h('p', { textContent: '目前沒有角色' }));
   };
   const search = h('input', { placeholder: '搜尋', value: query, oninput: e => { query = e.target.value; draw(); } });
