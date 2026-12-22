@@ -1,0 +1,4 @@
+:where(#view-browse) .btn{display:inline-block;border-radius:8px;padding:9px 14px;background:#d9607a;color:#fff;text-decoration:none}
+:where(#view-browse) input{font:inherit;width:100%;padding:10px;border:1px solid #dcc;border-radius:8px;margin-top:12px;background:#fff;color:#333}
+:where(#view-browse) .card{text-decoration:none}
+:where(#view-browse) .big{max-width:360px}
