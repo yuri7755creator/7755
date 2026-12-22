@@ -50,7 +50,7 @@ function loginView() {
 
 function homeView() {
   const grid = h('div', { className: 'grid' });
-  const visible = () => chars.filter(c => (c.name + ' ' + c.intro + ' ' + (c.detail?.basic?.tags || '')).toLowerCase().includes(query.toLowerCase()));
+  const visible = () => chars.filter(c => (c.name + ' ' + c.intro).toLowerCase().includes(query.toLowerCase()));
   const draw = () => {
     grid.replaceChildren(...visible().map(c => h('button', { type: 'button', className: 'card', onclick: () => go('c/' + c.id) },
       picture(c), h('div', { textContent: c.name }))));
@@ -94,7 +94,7 @@ function detailView(c) {
       block('基本設定', BASIC.slice(1).filter(([k]) => d.basic?.[k]).map(([k, label]) => label + '：' + d.basic[k]).join('\n')),
       fold('提示詞', d.prompt), fold('喜歡', d.likes), fold('不喜歡', d.dislikes),
       ...GROUPS.flatMap(([k, label]) => (d[k] || []).map(x => fold(label + '｜' + x.title, x.content))),
-      fold('開場', d.opening)].filter(Boolean),
+      fold('情境', d.opening), fold('對話', d.dialogue)].filter(Boolean),
     actions);
 }
 
@@ -125,7 +125,7 @@ function formView(c) {
   const one = (tag, value) => counted(tag, value);
   const basic = Object.fromEntries(BASIC.map(([k]) => [k, one('input', k === 'name' ? c?.name : d.basic?.[k])]));
   const intro = one('textarea', c?.intro), prompt = one('textarea', d.prompt), likes = one('textarea', d.likes),
-    dislikes = one('textarea', d.dislikes), opening = one('textarea', d.opening);
+    dislikes = one('textarea', d.dislikes), opening = one('textarea', d.opening), dialogue = one('textarea', d.dialogue);
   const link = h('input', { type: 'url', placeholder: 'https://', value: c?.link || '' });
   const groups = Object.fromEntries(GROUPS.map(([k, label]) => {
     const list = h('div');
@@ -162,12 +162,20 @@ function formView(c) {
   const split = button('自動分欄', () => run(split, async () => {
     const r = parseCard(paste.value);
     if (!r) return alert('找不到「姓名:」，請確認貼上的內容');
-    const filled = basic.name.input.value || prompt.input.value || opening.input.value;
-    if (filled && !confirm('會覆蓋目前欄位（事件、私密物語保留），確定嗎？')) return;
+    const filled = basic.name.input.value || prompt.input.value || opening.input.value || dialogue.input.value;
+    if (filled && !confirm('會覆蓋目前欄位，確定嗎？')) return;
     BASIC.forEach(([k]) => basic[k].set(r.basic[k]));
-    intro.set(r.intro); prompt.set(r.prompt); likes.set(r.likes); dislikes.set(r.dislikes); opening.set(r.opening);
+    intro.set(r.intro); prompt.set(r.prompt); likes.set(r.likes); dislikes.set(r.dislikes); opening.set(r.opening); dialogue.set(r.dialogue);
     groups.extras.list.replaceChildren();
     r.extras.forEach(x => groups.extras.add(x.title, x.content));
+    if (r.link !== undefined) {
+      link.value = r.link;
+      for (const k of ['events', 'secrets']) {
+        groups[k].list.replaceChildren();
+        r[k].forEach(x => groups[k].add(x.title, x.content));
+        if (!r[k].length) groups[k].add();
+      }
+    }
     dirty = true;
     let note = '已分欄，附加資訊 ' + r.extras.length + ' 組';
     if (r.imageUrl) {
@@ -189,7 +197,7 @@ function formView(c) {
       link: link.value.trim(), avatar, cover: cover?.id || '', keep: pics.filter(p => p.id).map(p => p.id), updatedAt: Date.now(),
       detail: {
         basic: Object.fromEntries(BASIC.slice(1).map(([k]) => [k, basic[k].input.value])),
-        prompt: prompt.input.value, likes: likes.input.value, dislikes: dislikes.input.value, opening: opening.input.value,
+        prompt: prompt.input.value, likes: likes.input.value, dislikes: dislikes.input.value, opening: opening.input.value, dialogue: dialogue.input.value,
         extras: read('extras'), events: read('events'), secrets: read('secrets')
       }
     };
@@ -214,7 +222,7 @@ function formView(c) {
     field('圖片', file), gallery,
     h('h3', { textContent: '基本設定' }), ...BASIC.map(([k, label]) => row(label, basic[k])),
     row('角色介紹（公開）', intro), field('角色連結（公開）', link), row('提示詞', prompt), row('喜歡', likes), row('不喜歡', dislikes),
-    groups.extras.node, row('開場', opening), groups.events.node, groups.secrets.node,
+    groups.extras.node, row('情境', opening), row('對話', dialogue), groups.events.node, groups.secrets.node,
     h('div', { className: 'row' }, save));
   app.oninput = () => { dirty = true; };
 }
