@@ -1,6 +1,6 @@
 import { scriptUrl } from '../config.js';
 import { h, safeUrl, safeImage, EXT, MIME, inCreator, tile } from './utils.js';
-import { BASIC, GROUPS, parseCard, toText } from './parser.js';
+import { BASIC, GROUPS, parseCard, parseExtrasByHash, toText } from './parser.js';
 import { demoStore, driveStore } from './store.js';
 import { downloadZip } from './zip.js';
 
@@ -157,17 +157,26 @@ function formView(c) {
     file.value = '';
   } });
   drawPics();
-  const paste = h('textarea');
-  const usePicture = async f => { if (f.size > 8 * 1024 * 1024) throw new Error('原圖上限 8 MB'); avatar = await shrink(f); picked = f; preview.src = avatar; preview.hidden = false; dirty = true; };
+  const paste = h('textarea', { placeholder: '貼上角色文檔' });
+  const extraPaste = h('textarea', { placeholder: '# 標題\n內容\n\n# 另一個標題\n內容' });
+  const splitExtraFlag = h('input', { type: 'checkbox', style: 'width:auto;margin:0' });
+  const extraBox = h('label', { hidden: true }, '自訂附加資訊（用 # 分項）', extraPaste);
+  const pasteGrid = h('div', { className: 'panel' }, h('label', {}, '角色文檔', paste), extraBox);
+  splitExtraFlag.onchange = () => {
+    extraBox.hidden = !splitExtraFlag.checked;
+    pasteGrid.className = splitExtraFlag.checked ? 'panel two' : 'panel';
+  };
   const split = button('自動分欄', () => run(split, async () => {
-    const r = parseCard(paste.value);
+    const useExtra = splitExtraFlag.checked;
+    const r = parseCard(paste.value, { skipExtras: useExtra });
     if (!r) return alert('找不到「姓名:」，請確認貼上的內容');
+    const extraList = useExtra ? parseExtrasByHash(extraPaste.value) : r.extras;
     const filled = basic.name.input.value || prompt.input.value || opening.input.value || dialogue.input.value;
     if (filled && !confirm('會覆蓋目前欄位，確定嗎？')) return;
     BASIC.forEach(([k]) => basic[k].set(r.basic[k]));
     intro.set(r.intro); prompt.set(r.prompt); likes.set(r.likes); dislikes.set(r.dislikes); opening.set(r.opening); dialogue.set(r.dialogue);
     groups.extras.list.replaceChildren();
-    r.extras.forEach(x => groups.extras.add(x.title, x.content));
+    extraList.forEach(x => groups.extras.add(x.title, x.content));
     if (r.link !== undefined) {
       link.value = r.link;
       for (const k of ['events', 'secrets']) {
@@ -177,7 +186,7 @@ function formView(c) {
       }
     }
     dirty = true;
-    let note = '已分欄，附加資訊 ' + r.extras.length + ' 組';
+    let note = '已分欄，附加資訊 ' + extraList.length + ' 組';
     if (r.imageUrl) {
       try { await addPicture(await store.fetchImage(r.imageUrl)); } catch { note += '\n圖片無法自動抓取，請手動上傳。'; }
     }
@@ -232,8 +241,9 @@ function formView(c) {
   function openTab(i) {
     panels.forEach((p, n) => { p.hidden = n !== i; tabs[n].className = n === i ? 'on' : ''; });
   }
+  const extraToggle = h('label', { style: 'display:inline-flex;align-items:center;gap:6px;cursor:pointer' }, splitExtraFlag, '自訂附加資訊');
   app.replaceChildren(h('h2', { textContent: c ? '編輯角色' : '新增角色' }),
-    h('details', { open: !c }, h('summary', { textContent: '自動分欄' }), paste, h('div', { className: 'row' }, split)),
+    h('details', { open: !c }, h('summary', { textContent: '自動分欄' }), pasteGrid, h('div', { className: 'row', style: 'align-items:center' }, split, extraToggle)),
     h('div', { className: 'tabs' }, ...tabs), ...panels,
     h('div', { className: 'savebar' }, save));
   app.oninput = () => { dirty = true; };
