@@ -21,7 +21,7 @@ export function parseCard(raw) {
   if (i < lines.length) intro.push(lines[i++].replace(/^\s*介紹\s*[:：]/, ''));
   for (; i < lines.length; i++) {
     const l = lines[i];
-    if (part === intro && marked && end.test(l)) { part.push(l); part = prompt; continue; }
+    if (part === intro && marked && end.test(l)) { part = prompt; continue; }
     if (part === intro && !marked && l.trim() === '---') { part = prompt; continue; }
     const talk = l.match(/^\s*(?:(?:角色|開場)對話\s*[:：]|對話\s*:)(.*)$/);
     if (talk) { part = dialogue; extra = null; part.push(talk[1]); continue; }
