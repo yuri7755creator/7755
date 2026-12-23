@@ -156,6 +156,20 @@ function formView(c) {
     for (const f of file.files) try { await addPicture(f); } catch (e) { showError(e); }
     file.value = '';
   } });
+  const imgUrl = h('input', { type: 'url', placeholder: 'https://...（貼上圖片網址）', style: 'flex:1;margin:0' });
+  const addUrlBtn = button('加入網址圖片', () => run(addUrlBtn, async () => {
+    const u = imgUrl.value.trim();
+    if (!u) return alert('請貼上圖片網址');
+    if (!safeUrl(u)) return alert('網址要以 http:// 或 https:// 開頭');
+    try {
+      await addPicture(await store.fetchImage(u));
+      imgUrl.value = '';
+    } catch {
+      alert('無法抓取這張圖片（可能被網站防盜連或網址不是圖片），請手動下載後上傳。');
+    }
+  }), 'sub');
+  addUrlBtn.style.whiteSpace = 'nowrap';
+  const imgUrlRow = h('div', { className: 'row', style: 'margin-top:6px;flex-wrap:nowrap;align-items:center' }, imgUrl, addUrlBtn);
   drawPics();
   const paste = h('textarea', { placeholder: '貼上角色文檔' });
   const extraPaste = h('textarea', { placeholder: '# 標題\n內容\n\n# 另一個標題\n內容' });
@@ -229,7 +243,7 @@ function formView(c) {
   const box = (...kids) => h('div', { className: 'box' }, ...kids);
   const boxed = (label, f) => box(row(label, f));
   const pages = [
-    ['基本', [h('div', { className: 'box wide' }, field('圖片', file), gallery), ...BASIC.map(([k, label]) => boxed(label, basic[k]))]],
+    ['基本', [h('div', { className: 'box wide' }, field('上傳圖片', file), h('label', { style: 'margin-top:10px' }, '或貼上圖片網址', imgUrlRow), gallery), ...BASIC.map(([k, label]) => boxed(label, basic[k]))]],
     ['介紹', [box(field('連結', link)), boxed('敘述', intro)]],
     ['開場', [boxed('情境', opening), boxed('對話', dialogue)]],
     ['提示詞', [boxed('提示詞', prompt)]],
