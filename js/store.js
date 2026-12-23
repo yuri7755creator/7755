@@ -62,7 +62,19 @@ export function driveStore() {
     async save(id, data) { return (await call('save', { id, data })).character; },
     async addImage(id, file, meta) { return (await call('addImage', { id, image: { ...meta, type: file.type, data: await toBase64(file) } })).character; },
     async remove(id) { await call('remove', { id }); },
-    async fetchImage(url) { const out = await call('image', { url }); return new File([fromBase64(out.data)], 'image', { type: out.type }); },
+    async fetchImage(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        if (!blob.type.startsWith('image/')) throw new Error('不是圖片');
+        return new File([blob], 'image', { type: blob.type });
+      } catch {
+        const out = await call('image', { url });
+        const bytes = fromBase64(out.data);
+        return new File([bytes], 'image', { type: out.type || 'image/jpeg' });
+      }
+    },
     async getImage(c, imageId) { return fromBase64((await call('getImage', { id: c.id, imageId })).data); }
   };
 }
